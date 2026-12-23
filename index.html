@@ -2,7 +2,7 @@
 <html lang="de" class="locked">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="Ramazi Galustian - Digital Engineering Portfolio">
 <title>RG. — Beyond the Ordinary</title>
 <link rel="stylesheet" href="./style.css">
@@ -82,7 +82,7 @@ setTimeout(() => {
         <nav aria-label="Portfolio">
             <a href="#identity" data-travel="identity">Identity</a>
             <a href="#work" data-travel="work">Work</a>
-            <a href="#engineering" data-travel="engineering">Engineering</a>
+            <a href="#engineering" data-travel="engineering"><span class="rg-nav-full">Engineering</span><span class="rg-nav-compact" aria-hidden="true">Tech</span></a>
             <a href="#contact" data-travel="contact">Contact</a>
         </nav>
 
@@ -616,6 +616,8 @@ setTimeout(() => {
 
     const get = id => document.getElementById(id);
     const root = document.documentElement;
+    // RG_D0701_MOBILE: same breakpoint as the render-blocking CSS.
+    const mobileMedia = matchMedia('(max-width:1024px)');
     const welcome = get('welcome');
     const experience = get('experience');
     const motion = get('motion');
@@ -642,7 +644,16 @@ setTimeout(() => {
     chapters.forEach(chapter => chapter.hidden = true);
     experience.inert = true;
 
-    function resize() { draw(); }
+    function updateMobileViewport() {
+        const vv=window.visualViewport;
+        let inset=0;
+        if(mobileMedia.matches && vv && Math.abs(vv.scale-1)<.02 && document.activeElement?.matches('input,textarea,[contenteditable=true]')) {
+            inset=Math.max(0,innerHeight-vv.height-vv.offsetTop);
+        }
+        const value=Math.round(inset)+'px';
+        if(root.style.getPropertyValue('--rg-keyboard')!==value) root.style.setProperty('--rg-keyboard',value);
+    }
+    function resize() { updateMobileViewport(); draw(); }
 
     function loop(now) {
         frame = 0;
@@ -651,10 +662,13 @@ setTimeout(() => {
 
         if (!last) last = now;
 
-        if(now-last >= 30) {
+        if(now-last >= (mobileMedia.matches ? 16 : 30)) {
             const frameMs = Math.max(0,now-last);
             last = now;
-
+            if(flight?.mobile){
+                flight.slowFrames=frameMs>180 ? (flight.slowFrames||0)+1 : 0;
+                if(flight.slowFrames>=3){finish('mobile-performance');return;}
+            }
             if (flight) {
                 flight.elapsed = Math.min(
                     flight.duration,
@@ -670,7 +684,8 @@ setTimeout(() => {
             }
         }
 
-        frame = requestAnimationFrame(loop);
+        if(!mobileMedia.matches || flight) frame = requestAnimationFrame(loop);
+        else last=0;
     }
 
     function syncMotion() {
@@ -696,7 +711,7 @@ setTimeout(() => {
 
         draw();
 
-        if(enabled && !document.hidden) {
+        if(enabled && !document.hidden && (!mobileMedia.matches || flight)) {
             frame = requestAnimationFrame(loop);
         }
     }
@@ -736,8 +751,12 @@ setTimeout(() => {
                 }
             });
 
-        target.classList.remove('arrival');
-        if (!seamless) {
+        target.classList.remove('arrival','rg-mobile-arrive');
+        if(mobileMedia.matches && enabled && !reduced.matches){
+            void target.offsetWidth;
+            target.classList.add('rg-mobile-arrive');
+        }
+        if (!seamless && !mobileMedia.matches) {
             void target.offsetWidth;
             target.classList.add('arrival');
         }
@@ -808,8 +827,9 @@ setTimeout(() => {
         // Only the real 3D camera can animate. Otherwise navigate immediately.
         if (!enabled || reduced.matches || document.hidden || !window.RGDimension?.info()?.active) { arrive(id,true); return; }
         const opening = !entered;
-        const duration = opening ? 2800 : ({identity:2800,work:3000,engineering:3200,contact:3000}[id]);
-        flight = { target:id, opening, start:performance.now(), duration, elapsed:0, dimension:true, dimensionStaged:false };
+        const mobile=mobileMedia.matches;
+        const duration = mobile ? (opening ? 1800 : ({identity:1750,work:1850,engineering:1900,contact:1750}[id])) : (opening ? 2800 : ({identity:2800,work:3000,engineering:3200,contact:3000}[id]));
+        flight = { target:id, opening, start:performance.now(), duration, elapsed:0, dimension:true, dimensionStaged:false, mobile, slowFrames:0 };
         window.__rgCameraTrace={target:id,samples:[],reason:null};
         root.classList.add('traveling');
         welcome.inert=true; experience.inert=true;
@@ -819,7 +839,10 @@ setTimeout(() => {
         get('flight-skip').focus({preventScroll:true});
         last=0;
         draw();
-        if(flight) timer=setTimeout(()=>finish("watchdog"),duration+30000);
+        if(flight){
+            timer=setTimeout(()=>finish("watchdog"),duration+(mobile?6500:30000));
+            if(!frame && enabled && !document.hidden) frame=requestAnimationFrame(loop);
+        }
     }
 
     function normalClick(e) {
@@ -1136,6 +1159,11 @@ setTimeout(() => {
     });
 
     reduced.addEventListener('change',syncMotion);
+    mobileMedia.addEventListener('change',()=>{updateMobileViewport();syncMotion();});
+    window.visualViewport?.addEventListener('resize',updateMobileViewport,{passive:true});
+    window.visualViewport?.addEventListener('scroll',updateMobileViewport,{passive:true});
+    document.addEventListener('focusin',updateMobileViewport);
+    document.addEventListener('focusout',updateMobileViewport);
 
     window.addEventListener('resize',resize,{
         passive:true
