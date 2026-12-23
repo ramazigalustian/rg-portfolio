@@ -40,12 +40,8 @@ function installInputRouter(){
 }
 installInputRouter();
 const params=new URLSearchParams(location.search);
-if(params.get('graphics')==='legacy'){
- root.dataset.dimensionEngine='legacy';
-}else{
- root.dataset.dimensionEngine='loading';
- import('./vendor/three.module.js').then(init).catch(e=>{root.dataset.dimensionEngine='fallback';console.warn('Dimension fallback:',e.message);});
-}
+root.dataset.dimensionEngine='loading';
+import('./vendor/three.module.js').then(init).catch(e=>{root.dataset.dimensionEngine='fallback';console.warn('Dimension fallback:',e.message);});
 async function init(T){
  if(T.REVISION!=='180')throw Error('Three.js r180 required; found '+T.REVISION);
  let renderer,canvas,pmrem,environment,active=true;
@@ -202,7 +198,7 @@ async function init(T){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('WebGL context lost');});
   while(root.classList.contains('traveling'))await new Promise(r=>setTimeout(r,100));
   paint(stations[currentId()]||stations.welcome,false);
-  document.body.insertBefore(canvas,document.getElementById('film'));root.classList.add('dimension-on');root.dataset.dimensionEngine='ready';
+  document.body.prepend(canvas);root.classList.add('dimension-on');root.dataset.dimensionEngine='ready';
   window.RGDimension={draw,refresh:()=>{if(!root.classList.contains('traveling')){dirty=true;draw(null,!root.classList.contains('locked'));}},info:()=>({revision:T.REVISION,budget,stillCeiling,quality,requestedScale,actualScale,renderingMotion,maxWidth,maxHeight,antialias:gl.getContextAttributes()?.antialias===true,bufferWidth:gl.drawingBufferWidth,bufferHeight:gl.drawingBufferHeight,width:canvas.width,height:canvas.height,pixels:canvas.width*canvas.height,frames:frameCount,texturesLoaded,active,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles})};
   window.addEventListener('resize',()=>{lastSize='';dirty=true;window.RGDimension?.refresh();},{passive:true});
   const gallery=document.getElementById('featured-project');if(gallery)new MutationObserver(()=>window.RGDimension?.refresh()).observe(gallery,{attributes:true,attributeFilter:['data-film']});
