@@ -1,0 +1,125 @@
+/* D01.02 — crisp still frames, camera-only chapter handoff */
+#dimension-world{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+html:not(.dimension-on) #dimension-world{visibility:hidden;}
+html.dimension-on #film,html.dimension-on #rg-cinema-backdrop{visibility:hidden!important;}
+html.dimension-on #experience .chapter:not(.rg-bird-outgoing){background:linear-gradient(100deg,rgba(5,7,10,.89),rgba(5,7,10,.62) 48%,rgba(5,7,10,.13));}
+html.dimension-on .welcome{background:radial-gradient(ellipse at center,rgba(5,7,10,.65),rgba(5,7,10,.20));}
+html.dimension-on #contact:not(.rg-bird-outgoing){background:radial-gradient(ellipse at center,rgba(5,7,10,.75),rgba(5,7,10,.15));}
+html.dimension-on #experience .scene-content{filter:none;}
+html.dimension-on.dimension-transition #experience .chapter:not(.rg-bird-outgoing){clip-path:none;}
+html.dimension-on.dimension-transition[data-dimension-phase=outgoing] #experience .chapter,html.dimension-on.dimension-transition[data-dimension-phase=outgoing] #welcome{opacity:var(--dimension-out,1);}
+html.dimension-on.dimension-transition[data-dimension-phase=incoming] #experience .chapter{opacity:var(--dimension-reveal,0);}
+html.dimension-on.dimension-transition[data-dimension-phase=incoming][data-dimension-opening=true] #experience .navigation{opacity:var(--dimension-reveal,0);}
+html.dimension-on.dimension-transition #experience .scene-content,html:not([data-dimension-engine=legacy]) #experience .arrival .scene-content{animation:none!important;}
+html.dimension-on.dimension-transition #experience{pointer-events:none;}
+html.dimension-on #flight-skip{z-index:70;}
+html.dimension-on.dimension-transition .flight-label{display:none;}
+@media(max-width:650px){html.dimension-on #experience .chapter:not(.rg-bird-outgoing){background:linear-gradient(100deg,rgba(5,7,10,.91),rgba(5,7,10,.70));}}
+@media(prefers-reduced-motion:reduce){html.dimension-on #experience .chapter{clip-path:none!important;opacity:1!important;}}
+/* D0103R - unified architectural grade; no layout or timing changes */
+
+html.dimension-on { --gold:#e5c28a; --text:#f7f3ed; --muted:#c0c0c2; --line:#d8b98a35; }
+html.dimension-on .navigation { background:rgba(9,11,15,.94); border-color:#d8b98a26; }
+html.dimension-on .welcome { background:radial-gradient(ellipse at 50% 49%,rgba(8,10,14,.58),rgba(8,10,14,.13)); }
+html.dimension-on #experience .chapter { background:linear-gradient(100deg,rgba(8,10,14,.86),rgba(8,10,14,.51) 55%,rgba(8,10,14,.19)); }
+html.dimension-on #contact { background:linear-gradient(100deg,rgba(8,10,14,.86),rgba(8,10,14,.50) 60%,rgba(8,10,14,.20)); }
+html.dimension-on #featured-project { background:radial-gradient(ellipse at 83% 23%,color-mix(in srgb,var(--film-accent) 9%,transparent),transparent 72%),linear-gradient(125deg,#15181fef,#101319f5); border-color:color-mix(in srgb,var(--film-accent) 48%,#54483a); box-shadow:0 16px 42px #0005; }
+html.dimension-on .nexus-map, html.dimension-on .nexus-information { background:radial-gradient(ellipse at 75% 15%,color-mix(in srgb,var(--nexus-accent) 7%,transparent),transparent 80%),linear-gradient(135deg,#15181fef,#101319f5); border-color:#d8b98a35; }
+html.dimension-on .film-strip .project { background:#14171e; }
+html.dimension-on #project-dialog { background:#14171e; border-color:#d8b98a55; }
+html.dimension-on .primary:not(#open-feature) { background:linear-gradient(125deg,#b38a54,#efd6ac); }
+@media(max-width:650px){html.dimension-on #experience .chapter { background:linear-gradient(100deg,rgba(8,10,14,.91),rgba(8,10,14,.72)); }}
+
+/* D01.04 - OBSIDIAN CHAMPAGNE START */
+/* Dimension-only interface grade. Never modifies project images or motion. */
+html, html.dimension-on {
+    --gold:#e5c28a;
+    --text:#f7f3ed;
+    --muted:#c1bdb7;
+    --line:#bda17a45;
+    --rg-metal:#bda17a;
+    --rg-ink:#111213;
+    --rg-panel:linear-gradient(125deg,#282725f5,#171819fa 54%,#121315fa);
+    --rg-gold-button:linear-gradient(125deg,#b38a54,#efd6ac);
+}
+/* The original selectors assign accent variables at runtime. Override those
+   variables, not the application state or the selected project. */
+html #featured-project {
+    --film-accent:var(--gold) !important;
+    --film-surface:#50412c !important;
+    background:var(--rg-panel);
+    border-color:#bda17a80;
+    box-shadow:0 16px 42px #0005;
+}
+html.dimension-on #featured-project {
+    background:var(--rg-panel);
+    border-color:#bda17a80;
+}
+html #feature-title,
+html #feature-tech,
+html .feature-kicker { color:var(--gold); }
+html .film-strip .project {
+    --accent:var(--gold) !important;
+    --surface:#453a2b !important;
+    background:linear-gradient(135deg,#242321,#141516);
+    border-color:#bda17a40;
+}
+html.dimension-on .film-strip .project {background:linear-gradient(135deg,#242321,#141516);}
+html .film-strip .project.is-selected {
+    border-color:var(--gold);
+    outline-color:var(--gold);
+    box-shadow:0 8px 26px #bda17a20;
+}
+html .film-strip .project:hover {border-color:var(--gold);}
+html .poster-caption strong {color:var(--gold);}
+html .browser-frame, html .phone-frame {
+    background:#101112;
+    border-color:#bda17a65;
+}
+html .browser-toolbar i {background:#77736c;}
+html .browser-toolbar i:first-child {background:var(--gold);}
+html .nexus {--nexus-accent:var(--gold) !important;}
+html .nexus-map, html .nexus-information,
+html.dimension-on .nexus-map, html.dimension-on .nexus-information {
+    background:var(--rg-panel);
+    border-color:#bda17a60;
+}
+html .nexus-node {background:linear-gradient(145deg,#292825,#191a1b);border-color:#bda17a48;}
+html .nexus-node:hover {background:#36312a;border-color:#bda17a90;}
+html .nexus-node[aria-pressed="true"] {background:linear-gradient(135deg,#40362a,#252321);border-color:var(--gold);}
+html .core-inner {background:#181716;}
+html .tech-stack span, html .nexus-metrics > div {background:#bda17a0b;border-color:#bda17a45;}
+html .primary, html.dimension-on .primary:not(#open-feature), html #open-feature {
+    background:var(--rg-gold-button);
+    border-color:#e5c28a;
+    color:#14100a;
+    box-shadow:0 0 24px #bda17a18;
+}
+html .next, html .replay, html #motion, html .selector-controls button, html #flight-skip, html .close {
+    background:#171819d9;
+    border-color:#bda17a60;
+    color:var(--gold);
+}
+html .language-switch {background:#171819;border-color:#bda17a60;}
+html .language-switch button[aria-pressed="true"] {background:var(--gold);color:#14100a;border-color:var(--gold);}
+html .professional-status {color:var(--gold);}
+html .professional-status i {background:var(--gold);box-shadow:0 0 12px #e5c28a40;}
+html #project-dialog, html.dimension-on #project-dialog {background:var(--rg-panel);border-color:#bda17a90;}
+html #project-metrics {background:#bda17a0b;border-color:#bda17a45;}
+html .navigation, html.dimension-on .navigation {background:#101112f2;border-color:#bda17a40;}
+html .navigation [aria-current="page"] {color:var(--gold);}
+/* D01.04 - OBSIDIAN CHAMPAGNE END */
+
+/* D0402_PUBLIC_CONTACT - Contact only, Obsidian Champagne */
+#contact .rg-public-contact {display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-top:clamp(10px,1.5vh,18px);font-style:normal;color:var(--text,#f7f3ed);max-width:100%;min-width:0;}
+#contact .rg-public-contact-meta {display:grid;gap:2px;min-width:0;font-size:clamp(12px,1vw,14px);line-height:1.35;color:var(--muted,#c0c0c2);overflow-wrap:anywhere;}
+#contact .rg-public-contact-meta strong {font-weight:600;color:var(--text,#f7f3ed);}
+#contact .rg-public-email {display:inline-flex;align-items:center;max-width:100%;min-width:0;min-height:44px;padding:4px 0;color:var(--gold,#e5c28a);font-size:clamp(13px,1.15vw,16px);line-height:1.35;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;}
+#contact .rg-public-email:hover {color:#f7f3ed;}
+#contact .rg-public-email:focus-visible {outline:2px solid #e5c28a;outline-offset:3px;border-radius:4px;}
+html[lang=de] #contact .rg-contact-en,html[lang=en] #contact .rg-contact-de {display:none;}
+#contact .replay {margin-top:clamp(8px,1.5vh,18px);}
+@media(max-width:650px){#contact .rg-public-contact{gap:0 12px;}#contact .rg-public-contact-meta{gap:1px;}#contact .rg-public-email{font-size:13px;}#contact .replay{margin-top:8px;}}
+
+/* D0403 legal links */
+.rg-legal-links{display:inline-flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;min-width:0}.rg-legal-links a{color:#e5c28a;font-size:12px;line-height:1.4;text-decoration:underline;text-underline-offset:3px;white-space:normal}.rg-legal-links a:focus-visible{outline:2px solid #e5c28a;outline-offset:3px}.opening-footer:has(.rg-legal-links),#contact .chapter-footer:has(.rg-legal-links){flex-wrap:wrap;gap:4px 12px}@media(max-width:650px){.rg-legal-links{flex-basis:100%}}
