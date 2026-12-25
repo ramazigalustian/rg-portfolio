@@ -167,8 +167,8 @@ function show(animate=false){
  const w=works[project]
  const devices=['desktop','phone'].map(kind=>{
   const device=kind==='phone'?t('Mobile','Mobil'):'Desktop'
-  const label=project?device+t(' · Preview withheld',' · Vorschau zurückgehalten'):device
-  return '<button class="device '+kind+'" data-view="'+kind+'" aria-label="'+t('Enlarge','Vergrößern')+' '+w[0]+' · '+label+'"><img src="sites/'+w[1]+'-'+kind+'.jpg" alt="'+w[0]+' · '+label+'"></button>'
+  const label=device
+  return '<button class="device '+kind+'" data-view="'+kind+'" aria-label="'+t('Enlarge','Vergrößern')+' '+w[0]+' · '+label+'"><img src="sites/'+w[1]+'-'+kind+'.jpg?v=portfolio-preview" alt="'+w[0]+' · '+label+'"></button>'
  }).join('')
  const pages=[
  '<div class="eyebrow">Ramazi Galustian</div><h1>'+t('First <em>Flight</em>','Erster <em>Flug</em>')+'</h1><button class="start" data-go="1"><span class="play"><svg viewBox="0 0 16 20" fill="currentColor"><path d="M0 0l16 10L0 20z"/></svg></span>'+t('Start','Starten')+'</button>',
